@@ -90,6 +90,26 @@
    - 覆盖索引：延迟访问，用join（select ） 子查询用覆盖索引， extra using index
    - 使用索引排序： type 为 index， order by和索引顺序一直，排序方向一直， 如果有关联表，order by字段一定在 第一个表中，并有索引。
    - 重复索引和冗余索引， 有时候在整数列后加长的字符串，会使只查整数的查询变慢
-
-
-
+### 查询性能优化
+1. 优化数据访问
+   - 是否请求了不需要的数据
+     - 返回过多的行加limit，和列，重复查询的加缓存
+   - 是否扫描列过多的行
+2. 重构查询方式
+   - 切分查询： 删除旧表时，分多次删除，锁定更少的行数
+   - 分解关联查询：缓存效率高。
+3. 查询执行基础
+   - 查询的过程
+     - 客户端发一条查询语句给服务器
+     - 服务器查询缓存，如果命中缓存，发送结果
+     - 没有命中，服务器进行sql解析，预处理，优化器生成执行计划
+     - 调用执行引擎API执行查询
+     - 返回结果集
+   - 服务器和客户端，线程，半双工，客户端缓存数据
+   - 关联子查询
+     - where 条件中包含 in（select）的自查询，会全部扫描in外部的表，用 join，或exists 改写
+     - 用exist 去重，代替 join 的distinct  select distinct film.id from film inner join film_actor using(film.id)
+     select film.id from film where exist (select * from film_actor where film.id = film_actor.film_id)
+   - union 把条件从外层下推到内层
+   - 优化 min select min(id) from student where name = 'we', 如果name上没有索引会全表扫描， select id from student ue index(primary) where name = 'whe' limit 1
+   - 
