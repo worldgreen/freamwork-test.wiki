@@ -112,4 +112,9 @@
      select film.id from film where exist (select * from film_actor where film.id = film_actor.film_id)
    - union 把条件从外层下推到内层
    - 优化 min select min(id) from student where name = 'we', 如果name上没有索引会全表扫描， select id from student ue index(primary) where name = 'whe' limit 1
-   - 
+4. 优化特定类型查询
+   - 关联查询 只在第二个表的列上建索引
+   - 尽量用关联查询代替子查询
+   - 简历索引优化group by和 order by，否则会出现临时表和文件排序
+   - 使用延迟加载和确定ID来优化limit 分页
+   - union 将where，limit， group by下推，否则会出现临时表
